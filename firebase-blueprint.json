@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Personal tracker settings, vitals, and bounded calendar indicators for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "waterCurrent": { "type": "number" },
+        "waterGoal": { "type": "number" },
+        "stepsCurrent": { "type": "number" },
+        "stepsGoal": { "type": "number" },
+        "sleepHours": { "type": "string", "maxLength": 32 },
+        "sleepQuality": { "type": "string", "maxLength": 32 },
+        "mood": { "type": "string", "maxLength": 64 },
+        "weeklyWorkoutGoal": { "type": "number" },
+        "monthlyBudget": { "type": "number" },
+        "trainingDaysDec": { "type": "array", "description": "Bounded list of up to 31 active day numbers in December." },
+        "selfCareDays": { "type": "array", "description": "Bounded list of up to 7 completed weekday abbreviations." },
+        "seeded": { "type": "boolean" },
+        "hard75": { "type": "object", "description": "Bounded 75 Hard challenge state including currentDay (1-75), completedDays (<=75), protocol text fields (<=120 chars), waterBottles (0-8), streaks, and 6 daily rule booleans." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "waterCurrent", "waterGoal", "stepsCurrent", "stepsGoal", "sleepHours", "sleepQuality", "mood", "weeklyWorkoutGoal", "monthlyBudget", "trainingDaysDec", "selfCareDays", "seeded", "createdAt", "updatedAt"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "Routine ritual, work task, reminder, carried-over task, or self-care step.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "today_work",
+            "today_fitness",
+            "today_selfcare",
+            "today_schedule",
+            "today_coming_up",
+            "reminder",
+            "work_agenda",
+            "work_carried",
+            "work_upcoming",
+            "cal_highlight",
+            "sc_morning",
+            "sc_night",
+            "sc_hair",
+            "sc_product",
+            "hard75_note"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "done": { "type": "boolean" },
+        "category": { "type": "string", "maxLength": 32 },
+        "timeLabel": { "type": "string", "maxLength": 40 },
+        "tag": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "domain", "title", "done", "category", "timeLabel", "tag", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Monthly planner event anchored to a date key.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 6, "maxLength": 12, "pattern": "^\\d{4}-\\d{1,2}-\\d{1,2}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "colorKey": { "type": "string", "enum": ["sand", "sage", "ink", "blush"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "title", "colorKey", "createdAt", "updatedAt"]
+    },
+    "GroceryList": {
+      "title": "GroceryList",
+      "description": "A named shopping list.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "createdAt", "updatedAt"]
+    },
+    "GroceryItem": {
+      "title": "GroceryItem",
+      "description": "An item inside a shopping list.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "qty": { "type": "number" },
+        "checked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "listId", "name", "qty", "checked", "createdAt", "updatedAt"]
+    },
+    "MealSlot": {
+      "title": "MealSlot",
+      "description": "Lunch and dinner plan for one day of the week.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "day": { "type": "string", "enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] },
+        "lunch": { "type": "string", "maxLength": 120 },
+        "dinner": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "day", "lunch", "dinner", "createdAt", "updatedAt"]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "A logged or planned OpenGym-style workout session with structured exercises and sets.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "day": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "duration": { "type": "number" },
+        "calories": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "exercises": { "type": "array", "description": "Bounded list of up to 20 structured exercises with sets, reps, and weights." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "day", "title", "duration", "calories", "completed", "createdAt", "updatedAt"]
+    },
+    "BodyMetric": {
+      "title": "BodyMetric",
+      "description": "A logged body-weight measurement for OpenGym progress tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "weightKg": { "type": "number" },
+        "note": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateLabel", "weightKg", "note", "createdAt", "updatedAt"]
+    },
+    "MoneyRecord": {
+      "title": "MoneyRecord",
+      "description": "An expense, recurring bill, or income entry for monthly budgeting.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["expense", "bill", "income"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 40 },
+        "method": { "type": "string", "enum": ["Card", "Cash", "Bank"] },
+        "amount": { "type": "number" },
+        "dateLabel": { "type": "string", "maxLength": 32 },
+        "paid": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "title", "category", "method", "amount", "dateLabel", "paid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User workspace preferences, daily vitals, and bounded consistency trackers."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "User routines, work tasks, reminders, and self-care steps."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "User calendar events."
+    },
+    "/users/{userId}/groceryLists/{listId}": {
+      "schema": { "$ref": "#/entities/GroceryList" },
+      "description": "User shopping lists."
+    },
+    "/users/{userId}/groceryLists/{listId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/GroceryItem" },
+      "description": "Individual items belonging to a user's shopping list."
+    },
+    "/users/{userId}/meals/{dayId}": {
+      "schema": { "$ref": "#/entities/MealSlot" },
+      "description": "Weekly lunch and dinner meal slots."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "OpenGym-powered workout entries with exercises and sets."
+    },
+    "/users/{userId}/bodyMetrics/{metricId}": {
+      "schema": { "$ref": "#/entities/BodyMetric" },
+      "description": "Body-weight measurement logs."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/MoneyRecord" },
+      "description": "Monthly expenses, bills, and income records."
+    }
+  }
+}

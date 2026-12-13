@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alba Routine Tracker — Personal Life Organizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#F7F5F2',
+            surface: '#FFFFFF',
+            borderWarm: '#EAE6DF',
+            charcoal: '#1F1F1F',
+            muted: '#7A7670',
+            pillDark: '#181818',
+            pillHover: '#EFECE6',
+          },
+          boxShadow: {
+            soft: '0 2px 10px rgba(24, 24, 24, 0.03)',
+            card: '0 4px 20px rgba(24, 24, 24, 0.035)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F2;
+      color: #1F1F1F;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide scrollbars cleanly where horizontal scrolling is used on small screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom subtle check animation */
+    .check-circle {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth tab fade */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tab-enter {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F7F5F2] text-[#1F1F1F] selection:bg-[#181818] selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F2]/90 backdrop-blur-md border-b border-[#EAE6DF]/70">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Left: Minimalist App Logo -->
+      <button onclick="switchTab('Today')" class="flex items-center gap-2.5 shrink-0 group focus:outline-none">
+        <div class="w-8 h-8 rounded-full bg-[#181818] flex items-center justify-center shadow-soft group-hover:scale-105 transition-transform">
+          <!-- Stacked pebbles mini mark -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="17.5" rx="7.5" ry="2.8" fill="#E6C79C"/>
+            <ellipse cx="12" cy="12" rx="5.5" ry="2.5" fill="#B5C9B6"/>
+            <ellipse cx="12" cy="7" rx="3.6" ry="2.2" fill="#E89B84"/>
+          </svg>
+        </div>
+        <span class="font-display font-semibold text-[15px] tracking-tight text-[#1F1F1F] hidden sm:inline">alba</span>
+      </button>
+
+      <!-- Center: 7 Unique Tab Pills -->
+      <nav id="main-nav" class="flex items-center gap-1 bg-white/80 border border-[#EAE6DF] p-1 rounded-full shadow-soft overflow-x-auto no-scrollbar max-w-full">
+        <!-- Populated dynamically via JS -->
+      </nav>
+
+      <!-- Right: Subtle Settings & Avatar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="showToast('All changes auto-saved locally')" title="Sync & Preferences" class="w-8 h-8 rounded-full bg-white border border-[#EAE6DF] flex items-center justify-center text-[#7A7670] hover:text-[#1F1F1F] hover:bg-[#EFECE6] transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button onclick="showToast('Alba Pro • Personal Workspace')" class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#D8C3A5] to-[#EAE7DC] border border-[#DFD8CC] flex items-center justify-center text-xs font-semibold text-[#1F1F1F] shadow-soft">
+          AL
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main id="app-root" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Active Tab View renders here -->
+  </main>
+
+  <!-- Subtle Floating Notification Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Modal Container for Adding Events / Workouts / Expenses / Meals -->
+  <div id="modal-backdrop" class="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px] hidden items-center justify-center p-4" onclick="closeModal(event)">
+    <div id="modal-box" class="bg-white border border-[#EAE6DF] rounded-[20px] shadow-xl w-full max-w-md p-6 tab-enter" onclick="event.stopPropagation()">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CENTRAL APPLICATION STATE
+    // =========================================================================
+    const TABS = ['Today', 'Work', 'Calendar', 'Groceries', 'Self-care', 'Fitness', 'Money'];
+
+    const state = {
+      activeTab: 'Today',
+
+      // TAB 1: TODAY
+      today: {
+        selectedDayIndex: 6, // Sat 5
+        weekDays: [
+          { day: 'Sun', date: 29, progress: 85 },
+          { day: 'Mon', date: 30, progress: 90 },
+          { day: 'Tue', date: 1,  progress: 70 },
+          { day: 'Wed', date: 2,  progress: 100 },
+          { day: 'Thu', date: 3,  progress: 80 },
+          { day: 'Fri', date: 4,  progress: 75 },
+          { day: 'Sat', date: 5,  progress: 60 },
+        ],
+        categories: {
+          work: [
+            { id: 'tw1', text: 'Finance sync 10:30', done: true },
+            { id: 'tw2', text: 'Review Q4 roadmap', done: true },
+            { id: 'tw3', text: 'Send design update', done: false },
+            { id: 'tw4', text: 'Prep Monday sprint notes', done: false },
+          ],
+          fitness: [
+            { id: 'tf1', text: 'Morning run 5km', done: true },
+            { id: 'tf2', text: 'Mobility & stretch', done: true },
+            { id: 'tf3', text: 'Hydration 2.5L', done: true },
+          ],
+          selfcare: [
+            { id: 'ts1', text: 'Morning skincare', done: true },
+            { id: 'ts2', text: 'Evening wind-down', done: true },
+            { id: 'ts3', text: 'Read 20 mins', done: false },
+          ]
+        },
+        schedule: [
+          { time: '9:00 AM', title: 'Coffee & planning', tag: 'Morning' },
+          { time: '10:30 AM', title: 'Finance sync', tag: 'Work' },
+          { time: '1:00 PM', title: 'Lunch with Maya', tag: 'Personal' },
+          { time: '4:00 PM', title: 'Pilates class', tag: 'Fitness' },
+          { time: '7:30 PM', title: 'Dinner prep', tag: 'Home' },
+        ],
+        trackers: {
+          water: { current: 6, goal: 8, unit: 'glasses' },
+          steps: { current: 8420, goal: 10000, unit: 'steps' },
+          sleep: { hours: '7h 45m', quality: 'Restful' },
+          mood: 'Calm & Focused'
+        },
+        comingUp: [
+          { title: 'Weekly meal prep', when: 'Tomorrow, 11:00 AM' },
+          { title: 'Design team sync', when: 'Mon, 10:00 AM' }
+        ],
+        reminders: [
+          { id: 'rem1', text: 'Pick up dry cleaning', done: false },
+          { id: 'rem2', text: 'Order matcha refill', done: true },
+          { id: 'rem3', text: 'Call mom before dinner', done: false },
+        ]
+      },
+
+      // TAB 2: WORK
+      work: {
+        dayOffset: 0, // 0 = Monday, Dec 7
+        newCategory: 'Work',
+        agenda: [
+          { id: 'wa1', title: 'Design review with team', category: 'Work', priority: 'High', time: '10:00 AM', done: false },
+          { id: 'wa2', title: 'Finalize Q1 OKRs', category: 'Urgent', priority: 'High', time: '11:30 AM', done: false },
+          { id: 'wa3', title: 'Client presentation deck', category: 'Work', priority: 'Medium', time: '2:30 PM', done: true },
+          { id: 'wa4', title: 'Book dentist appointment', category: 'Personal', priority: 'Low', time: '4:30 PM', done: false },
+        ],
+        showAllCarried: false,
+        carriedOver: [
+          { id: 'co1', title: 'Finish audit', from: 'Fri, Dec 4', done: false },
+          { id: 'co2', title: 'Update landing page', from: 'Fri, Dec 4', done: false },
+          { id: 'co3', title: 'Send vendor invoice', from: 'Thu, Dec 3', done: false },
+          { id: 'co4', title: 'Clean up Figma components', from: 'Thu, Dec 3', done: false },
+        ],
+        next7Days: [
+          { day: 'Tue, Dec 8', title: 'Product roadmap sign-off', tag: 'Work' },
+          { day: 'Wed, Dec 9', title: '1:1 with Engineering Lead', tag: 'Work' },
+          { day: 'Thu, Dec 10', title: 'Quarterly budget review', tag: 'Urgent' },
+          { day: 'Fri, Dec 11', title: 'Team holiday lunch', tag: 'Personal' },
+        ]
+      },
+
+      // TAB 3: CALENDAR
+      calendar: {
+        year: 2026,
+        month: 11, // 0-indexed -> 11 is December 2026
+        selectedDay: 10,
+        events: {
+          '2026-12-3': [{ title: 'Team meeting 2:00p', color: 'bg-[#EAE4D7] text-[#1F1F1F]' }],
+          '2026-12-5': [{ title: 'Pilates 4:00p', color: 'bg-[#DCE8DF] text-[#1F1F1F]' }],
+          '2026-12-7': [{ title: 'Design Sprint', color: 'bg-[#181818] text-white' }],
+          '2026-12-10': [
+            { title: 'Dentist 10a', color: 'bg-[#F3DFD8] text-[#1F1F1F]' },
+            { title: 'Q4 Review 3p', color: 'bg-[#EAE4D7] text-[#1F1F1F]' }
+          ],
+          '2026-12-14': [{ title: 'Client Workshop', color: 'bg-[#DCE8DF] text-[#1F1F1F]' }],
+          '2026-12-18': [{ title: 'Flight to NYC', color: 'bg-[#181818] text-white' }],
+          '2026-12-24': [{ title: 'Family Dinner', color: 'bg-[#F3DFD8] text-[#1F1F1F]' }],
+        }
+      },
+
+      // TAB 4: GROCERIES
+      groceries: {
+        activeListId: 'list-1',
+        qty: 1,
+        lists: [
+          {
+            id: 'list-1',
+            name: 'Thu, Dec 3',
+            items: [
+              { id: 'g1', name: 'Milk', qty: 1, checked: true },
+              { id: 'g2', name: 'Oat milk', qty: 2, checked: true },
+              { id: 'g3', name: 'Avocados', qty: 4, checked: false },
+              { id: 'g4', name: 'Sourdough bread', qty: 1, checked: false },
+              { id: 'g5', name: 'Greek yogurt', qty: 2, checked: false },
+              { id: 'g6', name: 'Spinach', qty: 1, checked: false },
+            ]
+          },
+          {
+            id: 'list-2',
+            name: 'Weekend Pantry',
+            items: [
+              { id: 'g7', name: 'Extra virgin olive oil', qty: 1, checked: false },
+              { id: 'g8', name: 'Jasmine rice', qty: 1, checked: true },
+              { id: 'g9', name: 'Ceremonial matcha', qty: 1, checked: false },
+            ]
+          },
+          {
+            id: 'list-3',
+            name: 'Costco Run',
+            items: [
+              { id: 'g10', name: 'Sparkling water (24pk)', qty: 1, checked: false },
+              { id: 'g11', name: 'Wild salmon fillets', qty: 1, checked: false },
+              { id: 'g12', name: 'Almond butter', qty: 2, checked: true },
+              { id: 'g13', name: 'Paper towels', qty: 1, checked: false },
+            ]
+          }
+        ],
+        mealWeekLabel: 'Dec 1 - Dec 6',
+        meals: [
+          { day: 'Mon', lunch: 'Overnight oats & protein bar', dinner: 'Salmon rice bowl' },
+          { day: 'Tue', lunch: 'Avocado sourdough toast', dinner: 'Chicken pesto pasta' },
+          { day: 'Wed', lunch: 'Mediterranean quinoa bowl', dinner: 'Miso glazed cod & greens' },
+          { day: 'Thu', lunch: 'Turkey & spinach wrap', dinner: 'Homemade ramen bowl' },
+          { day: 'Fri', lunch: 'Leftover pesto pasta', dinner: 'Sourdough pizza night' },
+          { day: 'Sat', lunch: 'Brunch out with Maya', dinner: 'Herb roasted chicken' },
+        ]
+      },
+
+      // TAB 5: SELF-CARE
+      selfcare: {
+        subTab: 'Routine', // 'Routine' | 'Products'
+        selectedDay: 'Sat',
+        weekDays: [
+          { day: 'Sun', completed: true },
+          { day: 'Mon', completed: true },
+          { day: 'Tue', completed: true },
+          { day: 'Wed', completed: true },
+          { day: 'Thu', completed: false },
+          { day: 'Fri', completed: true },
+          { day: 'Sat', completed: true },
+        ],
+        routines: {
+          morning: [
+            { id: 'sc-m1', name: 'Gentle Cleanser', tag: 'Daily', done: true },
+            { id: 'sc-m2', name: 'Vitamin C Serum', tag: 'Daily', done: true },
+            { id: 'sc-m3', name: 'Hydrating Peptide Essence', tag: 'Daily', done: true },
+            { id: 'sc-m4', name: 'SPF 50 Sunscreen', tag: 'Daily', done: true },
+            { id: 'sc-m5', name: 'Eye Cream', tag: 'Daily', done: false },
+          ],
+          night: [
+            { id: 'sc-n1', name: 'Oil Cleanser', tag: 'Daily', done: true },
+            { id: 'sc-n2', name: 'Hydrating Toner', tag: 'Daily', done: true },
+            { id: 'sc-n3', name: 'Retinol 0.5%', tag: 'Tue/Thu/Sat', done: false },
+            { id: 'sc-n4', name: 'Barrier Moisturizer', tag: 'Daily', done: false },
+          ],
+          hair: [
+            { id: 'sc-h1', name: 'Scalp Oil Treatment', tag: 'Weekly', done: true },
+            { id: 'sc-h2', name: 'Sulfate-Free Shampoo', tag: 'Wash day', done: true },
+            { id: 'sc-h3', name: 'Deep Conditioning Mask', tag: 'Weekly', done: false },
+            { id: 'sc-h4', name: 'Heat Protectant', tag: 'Styling', done: false },
+          ]
+        },
+        products: [
+          { name: 'La Roche-Posay Toleriane Cleanser', category: 'Morning & Night', status: '80% full' },
+          { name: 'SkinCeuticals C E Ferulic', category: 'Morning Serum', status: '45% full' },
+          { name: 'Beauty of Joseon Relief Sun SPF50', category: 'Sunscreen', status: 'New' },
+          { name: 'Paula’s Choice 0.5% Retinol', category: 'Night Treatment', status: '60% full' },
+          { name: 'Gisou Honey Infused Hair Oil', category: 'Hair Care', status: '70% full' },
+          { name: 'Olaplex No. 8 Bond Intense Mask', category: 'Weekly Mask', status: 'Low' },
+        ]
+      },
+
+      // TAB 6: FITNESS
+      fitness: {
+        weeklyGoal: 5,
+        workouts: [
+          { id: 'fw1', day: 'Mon', title: 'Upper Body Strength', duration: 45, calories: 320, completed: true },
+          { id: 'fw2', day: 'Tue', title: '5km Tempo Run', duration: 28, calories: 310, completed: true },
+          { id: 'fw3', day: 'Wed', title: 'Reformer Pilates', duration: 50, calories: 240, completed: true },
+          { id: 'fw4', day: 'Thu', title: 'Rest & Mobility', duration: 20, calories: 90, completed: true },
+          { id: 'fw5', day: 'Fri', title: 'Lower Body & Core', duration: 55, calories: 380, completed: false },
+        ],
+        todaysWorkoutDone: false,
+        trainingDaysDec: [1, 2, 4, 5, 7, 8, 9, 10] // Active days in December
+      },
+
+      // TAB 7: MONEY
+      money: {
+        monthlyBudget: 4200,
+        spendingFilter: 'All', // 'All' | 'Card' | 'Cash'
+        expenses: [
+          { id: 'ex1', merchant: 'Whole Foods', category: 'Food', method: 'Card', amount: 84.00, date: 'Dec 10' },
+          { id: 'ex2', merchant: 'Blue Bottle Coffee', category: 'Food', method: 'Card', amount: 6.50, date: 'Dec 10' },
+          { id: 'ex3', merchant: 'Uber', category: 'Transport', method: 'Card', amount: 22.00, date: 'Dec 9' },
+          { id: 'ex4', merchant: 'Zara', category: 'Shopping', method: 'Card', amount: 115.00, date: 'Dec 8' },
+          { id: 'ex5', merchant: 'Farmers Market', category: 'Food', method: 'Cash', amount: 32.50, date: 'Dec 6' },
+        ],
+        bills: [
+          { id: 'bl1', name: 'Rent / Housing', due: 'Dec 1', amount: 1850, paid: true },
+          { id: 'bl2', name: 'Credit Card Bill', due: 'Dec 12', amount: 640, paid: false },
+          { id: 'bl3', name: 'Electric & Gas', due: 'Dec 15', amount: 95, paid: true },
+          { id: 'bl4', name: 'Internet & Phone', due: 'Dec 18', amount: 85, paid: true },
+          { id: 'bl5', name: 'Gym Membership', due: 'Dec 20', amount: 110, paid: true },
+        ],
+        income: [
+          { id: 'in1', source: 'Paycheck 1', date: 'Dec 1', amount: 3225 },
+          { id: 'in2', source: 'Paycheck 2', date: 'Dec 15', amount: 3225 },
+          { id: 'in3', source: 'Freelance Design', date: 'Dec 8', amount: 650 },
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. NAVIGATION & CORE RENDERING
+    // =========================================================================
+    function renderNav() {
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = TABS.map(tab => {
+        const isActive = state.activeTab === tab;
+        return `
+          <button
+            onclick="switchTab('${tab}')"
+            class="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all whitespace-nowrap ${
+              isActive
+                ? 'bg-[#181818] text-white shadow-sm'
+                : 'text-[#7A7670] hover:text-[#1F1F1F] hover:bg-[#EFECE6]/70'
+            }"
+          >
+            ${tab}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderNav();
+      renderApp();
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      let html = '';
+      switch (state.activeTab) {
+        case 'Today':     html = renderTodayTab(); break;
+        case 'Work':      html = renderWorkTab(); break;
+        case 'Calendar':  html = renderCalendarTab(); break;
+        case 'Groceries': html = renderGroceriesTab(); break;
+        case 'Self-care': html = renderSelfCareTab(); break;
+        case 'Fitness':   html = renderFitnessTab(); break;
+        case 'Money':     html = renderMoneyTab(); break;
+      }
+      root.innerHTML = `<div class="tab-enter">${html}</div>`;
+    }
+
+    // =========================================================================
+    // 3. TAB 1: TODAY (Overview Dashboard)
+    // =========================================================================
+    function renderTodayTab() {
+      const { weekDays, selectedDayIndex, categories, schedule, trackers, comingUp, reminders } = state.today;
+
+      const calcPct = (arr) => arr.length ? Math.round((arr.filter(i => i.done).length / arr.length) * 100) : 0;
+      const workPct = calcPct(categories.work);
+      const fitPct = calcPct(categories.fitness);
+      const scPct = calcPct(categories.selfcare);
+
+      const allItems = [...categories.work, ...categories.fitness, ...categories.selfcare];
+      const overallPct = calcPct(allItems);
+
+      return `
+        <!-- Top Hero Card -->
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 sm:p-7 shadow-card mb-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            
+            <!-- Left: Day Title + 7-Day Progress Rings -->
+            <div class="space-y-5">
+              <div class="flex items-baseline gap-3">
+                <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1F1F1F]">Saturday</h1>
+                <span class="text-sm font-medium text-[#7A7670] bg-[#F7F5F2] border border-[#EAE6DF] px-3 py-1 rounded-full">Dec 5</span>
+              </div>
+
+              <!-- Week Strip -->
+              <div class="flex items-center gap-2.5 sm:gap-4 overflow-x-auto no-scrollbar pb-1">
+                ${weekDays.map((d, idx) => {
+                  const isSelected = idx === selectedDayIndex;
+                  const pct = idx === 6 ? overallPct : d.progress;
+                  const dashArray = 2 * Math.PI * 16;
+                  const dashOffset = dashArray - (pct / 100) * dashArray;
+                  return `
+                    <button onclick="selectTodayWeekDay(${idx})" class="flex flex-col items-center gap-1.5 group focus:outline-none">
+                      <span class="text-[11px] font-medium ${isSelected ? 'text-[#1F1F1F]' : 'text-[#7A7670]'}">${d.day}</span>
+                      <div class="relative w-10 h-10 flex items-center justify-center rounded-full transition-transform group-hover:scale-105 ${isSelected ? 'bg-[#181818] text-white' : 'bg-[#F7F5F2] text-[#1F1F1F]'}">
+                        <svg class="w-10 h-10 -rotate-90 absolute inset-0" viewBox="0 0 40 40">
+                          <circle cx="20" cy="20" r="16" fill="none" stroke="${isSelected ? 'rgba(255,255,255,0.2)' : '#EAE6DF'}" stroke-width="2.5" />
+                          <circle cx="20" cy="20" r="16" fill="none" stroke="${isSelected ? '#E6C79C' : '#181818'}" stroke-width="2.5"
+                            stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" />
+                        </svg>
+                        <span class="text-xs font-semibold relative z-10">${d.date}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right: Stacked 3D Balance Pebbles Illustration & Overall Progress -->
+            <div class="flex items-center justify-between sm:justify-end gap-6 bg-[#F7F5F2]/80 border border-[#EAE6DF] rounded-[16px] p-4 sm:px-6">
+              <!-- Custom SVG 3D Stacked Balance Stones -->
+              <div class="shrink-0">
+                <svg width="110" height="86" viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="stoneBottom" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#F2DFC4"/>
+                      <stop offset="65%" stop-color="#DFC198"/>
+                      <stop offset="100%" stop-color="#C4A276"/>
+                    </radialGradient>
+                    <radialGradient id="stoneMid" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#D5E5D6"/>
+                      <stop offset="65%" stop-color="#AEC7B0"/>
+                      <stop offset="100%" stop-color="#8CA88E"/>
+                    </radialGradient>
+                    <radialGradient id="stoneTop" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#F5BDB0"/>
+                      <stop offset="65%" stop-color="#E59886"/>
+                      <stop offset="100%" stop-color="#C97967"/>
+                    </radialGradient>
+                    <radialGradient id="stonePeak" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#EAE6DF"/>
+                      <stop offset="70%" stop-color="#CFC8BC"/>
+                      <stop offset="100%" stop-color="#B0A89A"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- Soft ground shadow -->
+                  <ellipse cx="60" cy="86" rx="44" ry="5" fill="#181818" fill-opacity="0.07"/>
+                  <!-- Bottom Pebble -->
+                  <path d="M22 72C22 63 39 58 60 58C81 58 98 63 98 72C98 81 81 84 60 84C39 84 22 81 22 72Z" fill="url(#stoneBottom)"/>
+                  <!-- Second Pebble -->
+                  <path d="M30 53C30 45 43 40 60 40C77 40 90 45 90 53C90 61 77 63 60 63C43 63 30 61 30 53Z" fill="url(#stoneMid)"/>
+                  <!-- Third Pebble -->
+                  <path d="M38 35C38 28 48 24 60 24C72 24 82 28 82 35C82 42 72 44 60 44C48 44 38 42 38 35Z" fill="url(#stoneTop)"/>
+                  <!-- Top Mini Pebble -->
+                  <path d="M47 19C47 14 53 11 60 11C67 11 73 14 73 19C73 24 67 26 60 26C53 26 47 24 47 19Z" fill="url(#stonePeak)"/>
+                </svg>
+              </div>
+
+              <div class="min-w-[140px]">
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="text-xs font-medium text-[#7A7670]">Daily balance</span>
+                  <span class="font-display text-2xl font-bold text-[#1F1F1F]">${overallPct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#EAE6DF] rounded-full overflow-hidden">
+                  <div class="h-full bg-[#181818] rounded-full transition-all duration-300" style="width: ${overallPct}%"></div>
+                </div>
+                <p class="text-[11px] text-[#7A7670] mt-2">${allItems.filter(i => i.done).length} of ${allItems.length} core rituals done</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle 3-Column Category Progress Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          ${renderTodayCategoryCard('Work', workPct, categories.work, 'work', 'bg-[#F3ECE1]')}
+          ${renderTodayCategoryCard('Fitness', fitPct, categories.fitness, 'fitness', 'bg-[#E5EFE7]')}
+          ${renderTodayCategoryCard('Self-care', scPct, categories.selfcare, 'selfcare', 'bg-[#F5E6E2]')}
+        </div>
+
+        <!-- Bottom 3-Column Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          
+          <!-- Column 1: Saturday Schedule -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-[15px] text-[#1F1F1F]">Saturday schedule</h2>
+              <span class="text-xs text-[#7A7670]">${schedule.length} events</span>
+            </div>
+            <div class="space-y-3">
+              ${schedule.map(item => `
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#F7F5F2]/70 border border-[#EAE6DF]/60">
+                  <span class="text-xs font-medium text-[#7A7670] w-16 shrink-0">${item.time}</span>
+                  <div class="w-1.5 h-1.5 rounded-full bg-[#181818] shrink-0"></div>
+                  <span class="text-[13px] font-medium text-[#1F1F1F] flex-1 truncate">${item.title}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#EAE6DF] text-[#7A7670]">${item.tag}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Column 2: Trackers -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-[15px] text-[#1F1F1F]">Trackers</h2>
+              <span class="text-xs text-[#7A7670]">Daily vitals</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Water Intake -->
+              <div class="p-3.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF]">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-medium text-[#7A7670]">Water</span>
+                  <button onclick="incrementWater()" class="w-6 h-6 rounded-full bg-[#181818] text-white text-xs flex items-center justify-center hover:opacity-85">+</button>
+                </div>
+                <p class="font-display text-lg font-bold text-[#1F1F1F]">${trackers.water.current}<span class="text-xs font-normal text-[#7A7670]">/${trackers.water.goal} cups</span></p>
+                <div class="w-full h-1.5 bg-[#EAE6DF] rounded-full mt-2 overflow-hidden">
+                  <div class="h-full bg-[#181818] rounded-full" style="width: ${Math.min(100, (trackers.water.current / trackers.water.goal) * 100)}%"></div>
+                </div>
+              </div>
+
+              <!-- Steps -->
+              <div class="p-3.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF]">
+                <span class="text-xs font-medium text-[#7A7670] block mb-1">Steps</span>
+                <p class="font-display text-lg font-bold text-[#1F1F1F]">${trackers.steps.current.toLocaleString()}</p>
+                <p class="text-[11px] text-[#7A7670] mt-1.5">Goal: 10,000</p>
+              </div>
+
+              <!-- Sleep -->
+              <div class="p-3.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF]">
+                <span class="text-xs font-medium text-[#7A7670] block mb-1">Sleep</span>
+                <p class="font-display text-lg font-bold text-[#1F1F1F]">${trackers.sleep.hours}</p>
+                <span class="inline-block mt-1.5 text-[11px] px-2 py-0.5 rounded-full bg-[#E5EFE7] text-[#1F1F1F]">${trackers.sleep.quality}</span>
+              </div>
+
+              <!-- Mood -->
+              <div class="p-3.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] cursor-pointer hover:border-[#181818]/30 transition-colors" onclick="cycleMood()">
+                <span class="text-xs font-medium text-[#7A7670] block mb-1">Mood</span>
+                <p class="font-display text-[13px] font-semibold text-[#1F1F1F] leading-snug mt-1">${trackers.mood}</p>
+                <span class="text-[10px] text-[#7A7670] mt-1 block">Tap to update</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Coming up & Reminders -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft flex flex-col justify-between gap-5">
+            <div>
+              <h2 class="font-display font-semibold text-[15px] text-[#1F1F1F] mb-3">Coming up</h2>
+              <div class="space-y-2">
+                ${comingUp.map(c => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF]/70">
+                    <span class="text-[13px] font-medium text-[#1F1F1F]">${c.title}</span>
+                    <span class="text-[11px] text-[#7A7670]">${c.when}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="font-display font-semibold text-[14px] text-[#1F1F1F]">Reminders</h3>
+                <span class="text-[11px] text-[#7A7670]">${reminders.filter(r => !r.done).length} left</span>
+              </div>
+              <div class="space-y-2">
+                ${reminders.map(r => `
+                  <label onclick="toggleReminder('${r.id}')" class="flex items-center gap-2.5 cursor-pointer group select-none">
+                    <div class="w-4 h-4 rounded-full border flex items-center justify-center check-circle ${
+                      r.done ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white group-hover:border-[#181818]'
+                    }">
+                      ${r.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <span class="text-[13px] ${r.done ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${r.text}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderTodayCategoryCard(title, pct, items, catKey, pillBg) {
+      return `
+        <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${pillBg} border border-[#181818]/20"></span>
+                <h2 class="font-display font-semibold text-[16px] text-[#1F1F1F]">${title}</h2>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${pillBg} text-[#1F1F1F]">${pct}%</span>
+            </div>
+
+            <!-- Thin progress bar -->
+            <div class="w-full h-1.5 bg-[#F7F5F2] rounded-full overflow-hidden mb-4">
+              <div class="h-full bg-[#181818] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${items.map(item => `
+                <div onclick="toggleTodayCatItem('${catKey}', '${item.id}')" class="flex items-center gap-2.5 cursor-pointer group select-none">
+                  <div class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 check-circle ${
+                    item.done ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white group-hover:border-[#181818]'
+                  }">
+                    ${item.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </div>
+                  <span class="text-[13px] ${item.done ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${item.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Today tab interactions
+    function selectTodayWeekDay(idx) {
+      state.today.selectedDayIndex = idx;
+      renderApp();
+    }
+    function toggleTodayCatItem(catKey, id) {
+      const item = state.today.categories[catKey].find(i => i.id === id);
+      if (item) item.done = !item.done;
+      renderApp();
+    }
+    function incrementWater() {
+      if (state.today.trackers.water.current < 12) {
+        state.today.trackers.water.current += 1;
+        renderApp();
+      }
+    }
+    function cycleMood() {
+      const moods = ['Calm & Focused', 'Energized', 'Creative Flow', 'Grateful & Grounded'];
+      const currIdx = moods.indexOf(state.today.trackers.mood);
+      state.today.trackers.mood = moods[(currIdx + 1) % moods.length];
+      renderApp();
+    }
+    function toggleReminder(id) {
+      const rem = state.today.reminders.find(r => r.id === id);
+      if (rem) rem.done = !rem.done;
+      renderApp();
+    }
+
+    // =========================================================================
+    // 4. TAB 2: WORK (Daily Task & Focus View)
+    // =========================================================================
+    function renderWorkTab() {
+      const { dayOffset, newCategory, agenda, carriedOver, showAllCarried, next7Days } = state.work;
+      const baseDate = new Date(2026, 11, 7 + dayOffset); // Monday, Dec 7, 2026
+      const dateStr = baseDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+      const visibleCarried = showAllCarried ? carriedOver : carriedOver.slice(0, 2);
+
+      const catBadge = (cat) => {
+        if (cat === 'Urgent') return 'bg-[#F5E6E2] text-[#9E3B24]';
+        if (cat === 'Personal') return 'bg-[#E5EFE7] text-[#285935]';
+        return 'bg-[#F3ECE1] text-[#5C492E]';
+      };
+
+      return `
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 bg-white border border-[#EAE6DF] rounded-full p-1">
+              <button onclick="shiftWorkDay(-1)" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center text-[#1F1F1F]">‹</button>
+              <button onclick="shiftWorkDay(1)" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center text-[#1F1F1F]">›</button>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#1F1F1F]">${dateStr}</h1>
+            ${dayOffset === 0 ? '<span class="px-3 py-1 rounded-full bg-[#181818] text-white text-xs font-medium">Today</span>' : `<button onclick="shiftWorkDay(0, true)" class="px-3 py-1 rounded-full bg-white border border-[#EAE6DF] text-xs font-medium hover:bg-[#EFECE6]">Back to Today</button>`}
+          </div>
+          <div class="text-xs text-[#7A7670] bg-white border border-[#EAE6DF] px-3.5 py-1.5 rounded-full">
+            ${agenda.filter(t => t.done).length}/${agenda.length} completed
+          </div>
+        </div>
+
+        <!-- Main 2-Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left Column (7 cols): Today's Agenda -->
+          <div class="lg:col-span-7 bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card">
+            <h2 class="font-display font-semibold text-lg text-[#1F1F1F] mb-4">Today's agenda</h2>
+
+            <!-- Plan a Task Input Box -->
+            <form onsubmit="addWorkTask(event)" class="bg-[#F7F5F2] border border-[#EAE6DF] rounded-[16px] p-3.5 mb-5">
+              <input
+                id="work-task-input"
+                type="text"
+                placeholder="Plan a task..."
+                class="w-full bg-transparent text-sm text-[#1F1F1F] placeholder-[#7A7670] focus:outline-none mb-3"
+              />
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAE6DF]">
+                <div class="flex items-center gap-1.5">
+                  ${['Work', 'Personal', 'Urgent'].map(cat => `
+                    <button
+                      type="button"
+                      onclick="setWorkCategory('${cat}')"
+                      class="px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                        newCategory === cat
+                          ? 'bg-[#181818] text-white'
+                          : 'bg-white border border-[#EAE6DF] text-[#7A7670] hover:text-[#1F1F1F]'
+                      }"
+                    >
+                      ${cat}
+                    </button>
+                  `).join('')}
+                </div>
+                <button type="submit" class="px-4 py-1.5 rounded-full bg-[#181818] text-white text-xs font-medium hover:opacity-90 transition-opacity">
+                  Add task
+                </button>
+              </div>
+            </form>
+
+            <!-- Interactive Task List -->
+            <div class="space-y-2.5">
+              ${agenda.map(task => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#EAE6DF] hover:bg-[#F7F5F2]/50 transition-colors group">
+                  <div onclick="toggleWorkTask('${task.id}')" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                    <div class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 check-circle ${
+                      task.done ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white group-hover:border-[#181818]'
+                    }">
+                      ${task.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <div class="truncate">
+                      <p class="text-sm font-medium truncate ${task.done ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${task.title}</p>
+                      <span class="text-[11px] text-[#7A7670]">${task.time}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full ${catBadge(task.category)}">${task.category}</span>
+                    <button onclick="deleteWorkTask('${task.id}')" class="text-[#7A7670] hover:text-[#1F1F1F] opacity-0 group-hover:opacity-100 transition-opacity text-xs px-1">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right Column (5 cols): Carried Over + Next 7 Days -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Carried Over Card -->
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Carried over</h2>
+                <button onclick="toggleShowAllCarried()" class="text-xs font-medium text-[#7A7670] hover:text-[#1F1F1F] bg-[#F7F5F2] border border-[#EAE6DF] px-3 py-1 rounded-full">
+                  ${showAllCarried ? 'Show less' : `Show all ${carriedOver.length} tasks`}
+                </button>
+              </div>
+              <div class="space-y-2.5">
+                ${visibleCarried.map(item => `
+                  <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F2]/80 border border-[#EAE6DF]">
+                    <div onclick="toggleCarriedTask('${item.id}')" class="flex items-center gap-2.5 cursor-pointer">
+                      <div class="w-4 h-4 rounded-full border flex items-center justify-center ${
+                        item.done ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white'
+                      }">
+                        ${item.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                      </div>
+                      <span class="text-[13px] font-medium ${item.done ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${item.title}</span>
+                    </div>
+                    <button onclick="moveCarriedToToday('${item.id}')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white border border-[#EAE6DF] hover:bg-[#181818] hover:text-white transition-colors">
+                      + Today
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Next 7 Days Preview Card -->
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Next 7 days</h2>
+                <span class="text-xs text-[#7A7670]">Upcoming</span>
+              </div>
+              <div class="space-y-2.5">
+                ${next7Days.map(n => `
+                  <div class="flex items-center justify-between p-3 rounded-xl border border-[#EAE6DF]/80">
+                    <div>
+                      <p class="text-[13px] font-medium text-[#1F1F1F]">${n.title}</p>
+                      <span class="text-[11px] text-[#7A7670]">${n.day}</span>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] text-[#7A7670]">${n.tag}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftWorkDay(delta, reset = false) {
+      state.work.dayOffset = reset ? 0 : state.work.dayOffset + delta;
+      renderApp();
+    }
+    function setWorkCategory(cat) {
+      state.work.newCategory = cat;
+      renderApp();
+    }
+    function addWorkTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('work-task-input');
+      const val = input.value.trim();
+      if (!val) return;
+      state.work.agenda.unshift({
+        id: 'wa-' + Date.now(),
+        title: val,
+        category: state.work.newCategory,
+        priority: state.work.newCategory === 'Urgent' ? 'High' : 'Medium',
+        time: 'Scheduled',
+        done: false
+      });
+      renderApp();
+      showToast('Task added to agenda');
+    }
+    function toggleWorkTask(id) {
+      const t = state.work.agenda.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      renderApp();
+    }
+    function deleteWorkTask(id) {
+      state.work.agenda = state.work.agenda.filter(x => x.id !== id);
+      renderApp();
+    }
+    function toggleShowAllCarried() {
+      state.work.showAllCarried = !state.work.showAllCarried;
+      renderApp();
+    }
+    function toggleCarriedTask(id) {
+      const t = state.work.carriedOver.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      renderApp();
+    }
+    function moveCarriedToToday(id) {
+      const idx = state.work.carriedOver.findIndex(x => x.id === id);
+      if (idx > -1) {
+        const [item] = state.work.carriedOver.splice(idx, 1);
+        state.work.agenda.push({
+          id: 'wa-' + Date.now(),
+          title: item.title,
+          category: 'Work',
+          priority: 'Medium',
+          time: 'Carried over',
+          done: false
+        });
+        renderApp();
+        showToast(`Moved "${item.title}" to Today`);
+      }
+    }
+
+    // =========================================================================
+    // 5. TAB 3: CALENDAR (Monthly Planner)
+    // =========================================================================
+    function renderCalendarTab() {
+      const { year, month, selectedDay, events } = state.calendar;
+      const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const firstDayOfWeek = new Date(year, month, 1).getDay(); // Dec 1, 2026 is Tuesday (2)
+      const daysInMonth = new Date(year, month + 1, 0).getDate(); // 31
+
+      const cells = [];
+      for (let i = 0; i < firstDayOfWeek; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const selectedKey = `${year}-${month + 1}-${selectedDay}`;
+      const selectedEvents = events[selectedKey] || [];
+
+      return `
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 bg-white border border-[#EAE6DF] rounded-full p-1">
+              <button onclick="shiftCalendarMonth(-1)" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center">‹</button>
+              <button onclick="shiftCalendarMonth(1)" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center">›</button>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#1F1F1F]">${monthName}</h1>
+            <button onclick="resetCalendarMonth()" class="px-3 py-1 rounded-full bg-white border border-[#EAE6DF] text-xs font-medium hover:bg-[#EFECE6]">This month</button>
+          </div>
+          <button onclick="openAddEventModal()" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium hover:opacity-90">
+            + Add event
+          </button>
+        </div>
+
+        <!-- 7-Column Calendar Grid -->
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] shadow-card overflow-hidden mb-6">
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 border-b border-[#EAE6DF] bg-[#F7F5F2]/60">
+            ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `
+              <div class="py-3 text-center text-xs font-semibold text-[#7A7670]">${day}</div>
+            `).join('')}
+          </div>
+
+          <!-- Days Grid -->
+          <div class="grid grid-cols-7 divide-x divide-y divide-[#EAE6DF]">
+            ${cells.map(day => {
+              if (!day) {
+                return `<div class="min-h-[88px] sm:min-h-[108px] bg-[#F7F5F2]/30 p-2"></div>`;
+              }
+              const key = `${year}-${month + 1}-${day}`;
+              const dayEvents = events[key] || [];
+              const isSelected = day === selectedDay;
+              return `
+                <div onclick="selectCalendarDay(${day})" class="min-h-[88px] sm:min-h-[108px] p-2 cursor-pointer transition-colors hover:bg-[#F7F5F2]/70 ${isSelected ? 'bg-[#F7F5F2]/90' : 'bg-white'}">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
+                      isSelected ? 'bg-[#181818] text-white' : 'text-[#1F1F1F]'
+                    }">${day}</span>
+                  </div>
+                  <div class="space-y-1">
+                    ${dayEvents.map(ev => `
+                      <div class="text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-md truncate ${ev.color}">
+                        ${ev.title}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Bottom Section: Selected Day Details + This Month's Highlights -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display font-semibold text-[15px] text-[#1F1F1F]">
+                ${new Date(year, month, selectedDay).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+              </h2>
+              <button onclick="openAddEventModal()" class="text-xs font-medium text-[#1F1F1F] underline">+ Add on this day</button>
+            </div>
+            ${selectedEvents.length ? `
+              <div class="space-y-2">
+                ${selectedEvents.map((ev, i) => `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF]">
+                    <span class="text-xs font-medium text-[#1F1F1F]">${ev.title}</span>
+                    <button onclick="deleteCalendarEvent('${selectedKey}', ${i})" class="text-xs text-[#7A7670] hover:text-[#1F1F1F]">Remove</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-[#7A7670]">No events scheduled for this date. Click "+ Add on this day" to plan something.</p>`}
+          </div>
+
+          <div class="bg-white border border-[#EAE6DF] rounded-[16px] p-5 shadow-soft">
+            <h2 class="font-display font-semibold text-[15px] text-[#1F1F1F] mb-3">This month's highlights</h2>
+            <div class="flex flex-wrap gap-2">
+              <span class="text-xs px-3 py-1.5 rounded-full bg-[#F3ECE1] text-[#1F1F1F] font-medium">Dec 7 • Design Sprint Kickoff</span>
+              <span class="text-xs px-3 py-1.5 rounded-full bg-[#E5EFE7] text-[#1F1F1F] font-medium">Dec 14 • Client Workshop</span>
+              <span class="text-xs px-3 py-1.5 rounded-full bg-[#181818] text-white font-medium">Dec 18 • Flight to NYC</span>
+              <span class="text-xs px-3 py-1.5 rounded-full bg-[#F5E6E2] text-[#1F1F1F] font-medium">Dec 24 • Holiday Dinner</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftCalendarMonth(delta) {
+      let m = state.calendar.month + delta;
+      let y = state.calendar.year;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      state.calendar.month = m;
+      state.calendar.year = y;
+      state.calendar.selectedDay = 1;
+      renderApp();
+    }
+    function resetCalendarMonth() {
+      state.calendar.year = 2026;
+      state.calendar.month = 11;
+      state.calendar.selectedDay = 10;
+      renderApp();
+    }
+    function selectCalendarDay(day) {
+      state.calendar.selectedDay = day;
+      renderApp();
+    }
+    function deleteCalendarEvent(key, index) {
+      state.calendar.events[key].splice(index, 1);
+      renderApp();
+    }
+    function openAddEventModal() {
+      const { year, month, selectedDay } = state.calendar;
+      const label = new Date(year, month, selectedDay).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      openModal(`
+        <h3 class="font-display font-semibold text-lg mb-1">New Event</h3>
+        <p class="text-xs text-[#7A7670] mb-4">Adding to ${label}</p>
+        <form onsubmit="saveCalendarEvent(event)" class="space-y-4">
+          <input id="cal-event-title" type="text" required placeholder="e.g., Coffee with Alex 11:00a" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none focus:border-[#181818]" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#7A7670] hover:bg-[#F7F5F2]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium">Save event</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveCalendarEvent(e) {
+      e.preventDefault();
+      const title = document.getElementById('cal-event-title').value.trim();
+      if (!title) return;
+      const { year, month, selectedDay } = state.calendar;
+      const key = `${year}-${month + 1}-${selectedDay}`;
+      if (!state.calendar.events[key]) state.calendar.events[key] = [];
+      state.calendar.events[key].push({ title, color: 'bg-[#EAE4D7] text-[#1F1F1F]' });
+      closeModal();
+      renderApp();
+      showToast('Event added to calendar');
+    }
+
+    // =========================================================================
+    // 6. TAB 4: GROCERIES (Shopping List & Weekly Meal Planner)
+    // =========================================================================
+    function renderGroceriesTab() {
+      const { lists, activeListId, qty, mealWeekLabel, meals } = state.groceries;
+      const activeList = lists.find(l => l.id === activeListId) || lists[0];
+
+      return `
+        <!-- Top 2-Column Split: Lists Sidebar + Active List Detail -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+          
+          <!-- Left: Lists Sidebar (4 cols) -->
+          <div class="lg:col-span-4 bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Lists</h2>
+              <button onclick="createNewGroceryList()" class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] hover:bg-[#EFECE6]">+ New list</button>
+            </div>
+            <div class="space-y-2">
+              ${lists.map(l => {
+                const isActive = l.id === activeList.id;
+                const remaining = l.items.filter(i => !i.checked).length;
+                return `
+                  <button onclick="selectGroceryList('${l.id}')" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left transition-all ${
+                    isActive ? 'bg-[#181818] text-white shadow-sm' : 'bg-[#F7F5F2]/80 text-[#1F1F1F] hover:bg-[#EFECE6]'
+                  }">
+                    <span class="text-sm font-medium">${l.name}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-white text-[#7A7670] border border-[#EAE6DF]'}">
+                      ${remaining} items
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Right: Active List Detail (8 cols) -->
+          <div class="lg:col-span-8 bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h1 class="font-display text-xl font-bold text-[#1F1F1F]">${activeList.name}</h1>
+                <p class="text-xs text-[#7A7670]">${activeList.items.filter(i => i.checked).length} of ${activeList.items.length} checked off</p>
+              </div>
+              <button onclick="clearCheckedGroceries()" class="text-xs font-medium text-[#7A7670] hover:text-[#1F1F1F] underline">Clear checked</button>
+            </div>
+
+            <!-- Add Item Bar with Qty Stepper -->
+            <form onsubmit="addGroceryItem(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-[#F7F5F2] border border-[#EAE6DF] rounded-2xl p-2 mb-5">
+              <input id="grocery-input" type="text" placeholder="What's on the list?" class="flex-1 bg-transparent px-3 py-1.5 text-sm text-[#1F1F1F] placeholder-[#7A7670] focus:outline-none min-w-[160px]" />
+              <div class="flex items-center gap-2 bg-white border border-[#EAE6DF] rounded-full px-2.5 py-1">
+                <button type="button" onclick="stepGroceryQty(-1)" class="text-xs font-bold text-[#7A7670] hover:text-[#1F1F1F] px-1">−</button>
+                <span class="text-xs font-semibold w-4 text-center">${qty}</span>
+                <button type="button" onclick="stepGroceryQty(1)" class="text-xs font-bold text-[#7A7670] hover:text-[#1F1F1F] px-1">+</button>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium hover:opacity-90">Add</button>
+            </form>
+
+            <!-- Grocery Checklist -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${activeList.items.map(item => `
+                <div onclick="toggleGroceryItem('${item.id}')" class="flex items-center justify-between p-3 rounded-xl border border-[#EAE6DF] cursor-pointer hover:bg-[#F7F5F2]/60 transition-colors select-none">
+                  <div class="flex items-center gap-3">
+                    <div class="w-4 h-4 rounded-full border flex items-center justify-center check-circle ${
+                      item.checked ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white'
+                    }">
+                      ${item.checked ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <span class="text-[13px] font-medium ${item.checked ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${item.name}</span>
+                  </div>
+                  <span class="text-xs font-medium text-[#7A7670] bg-[#F7F5F2] px-2 py-0.5 rounded-full">×${item.qty}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Full-Width Card: Meals This Week -->
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <h2 class="font-display font-semibold text-lg text-[#1F1F1F]">Meals this week</h2>
+              <div class="flex items-center gap-1.5 bg-[#F7F5F2] border border-[#EAE6DF] rounded-full px-3 py-1 text-xs font-medium">
+                <button onclick="showToast('Viewing Dec 1 - Dec 6 meal plan')" class="hover:text-[#1F1F1F] text-[#7A7670]">‹</button>
+                <span>${mealWeekLabel}</span>
+                <button onclick="showToast('Viewing Dec 1 - Dec 6 meal plan')" class="hover:text-[#1F1F1F] text-[#7A7670]">›</button>
+              </div>
+            </div>
+            <button onclick="clearWeeklyMeals()" class="text-xs font-medium text-[#7A7670] hover:text-[#1F1F1F] bg-[#F7F5F2] border border-[#EAE6DF] px-3 py-1.5 rounded-full">
+              Clear this week
+            </button>
+          </div>
+
+          <!-- 6-Column Day Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            ${meals.map((m, idx) => `
+              <div class="bg-[#F7F5F2]/80 border border-[#EAE6DF] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                <div class="font-display font-semibold text-sm text-[#1F1F1F] border-b border-[#EAE6DF] pb-2">${m.day}</div>
+                
+                <!-- Lunch Slot -->
+                <div>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#7A7670] block mb-1">Lunch</span>
+                  ${m.lunch ? `
+                    <div onclick="editMealSlot(${idx}, 'lunch')" class="p-2 rounded-xl bg-white border border-[#EAE6DF] text-xs font-medium text-[#1F1F1F] cursor-pointer hover:border-[#181818]/40">
+                      ${m.lunch}
+                    </div>
+                  ` : `
+                    <button onclick="editMealSlot(${idx}, 'lunch')" class="w-full py-1.5 rounded-xl border border-dashed border-[#C9C3B8] text-xs text-[#7A7670] hover:text-[#1F1F1F] hover:border-[#181818]">+ Meal</button>
+                  `}
+                </div>
+
+                <!-- Dinner Slot -->
+                <div>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#7A7670] block mb-1">Dinner</span>
+                  ${m.dinner ? `
+                    <div onclick="editMealSlot(${idx}, 'dinner')" class="p-2 rounded-xl bg-white border border-[#EAE6DF] text-xs font-medium text-[#1F1F1F] cursor-pointer hover:border-[#181818]/40">
+                      ${m.dinner}
+                    </div>
+                  ` : `
+                    <button onclick="editMealSlot(${idx}, 'dinner')" class="w-full py-1.5 rounded-xl border border-dashed border-[#C9C3B8] text-xs text-[#7A7670] hover:text-[#1F1F1F] hover:border-[#181818]">+ Meal</button>
+                  `}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectGroceryList(id) {
+      state.groceries.activeListId = id;
+      renderApp();
+    }
+    function stepGroceryQty(delta) {
+      state.groceries.qty = Math.max(1, state.groceries.qty + delta);
+      renderApp();
+    }
+    function addGroceryItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('grocery-input');
+      const name = input.value.trim();
+      if (!name) return;
+      const activeList = state.groceries.lists.find(l => l.id === state.groceries.activeListId);
+      activeList.items.unshift({
+        id: 'gi-' + Date.now(),
+        name,
+        qty: state.groceries.qty,
+        checked: false
+      });
+      state.groceries.qty = 1;
+      renderApp();
+    }
+    function toggleGroceryItem(itemId) {
+      const activeList = state.groceries.lists.find(l => l.id === state.groceries.activeListId);
+      const item = activeList.items.find(i => i.id === itemId);
+      if (item) item.checked = !item.checked;
+      renderApp();
+    }
+    function clearCheckedGroceries() {
+      const activeList = state.groceries.lists.find(l => l.id === state.groceries.activeListId);
+      activeList.items = activeList.items.filter(i => !i.checked);
+      renderApp();
+    }
+    function createNewGroceryList() {
+      const id = 'list-' + Date.now();
+      state.groceries.lists.push({ id, name: 'Quick Run', items: [] });
+      state.groceries.activeListId = id;
+      renderApp();
+    }
+    function clearWeeklyMeals() {
+      state.groceries.meals.forEach(m => { m.lunch = ''; m.dinner = ''; });
+      renderApp();
+      showToast('Cleared weekly meal slots');
+    }
+    function editMealSlot(dayIdx, slot) {
+      const current = state.groceries.meals[dayIdx][slot];
+      const dayName = state.groceries.meals[dayIdx].day;
+      openModal(`
+        <h3 class="font-display font-semibold text-lg mb-1">${dayName} — ${slot === 'lunch' ? 'Lunch' : 'Dinner'}</h3>
+        <p class="text-xs text-[#7A7670] mb-4">Enter a meal idea or leave blank to clear.</p>
+        <form onsubmit="saveMealSlot(event, ${dayIdx}, '${slot}')" class="space-y-4">
+          <input id="meal-slot-input" type="text" value="${current}" placeholder="e.g., Avocado & egg toast" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none focus:border-[#181818]" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#7A7670] hover:bg-[#F7F5F2]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium">Save meal</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveMealSlot(e, dayIdx, slot) {
+      e.preventDefault();
+      state.groceries.meals[dayIdx][slot] = document.getElementById('meal-slot-input').value.trim();
+      closeModal();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. TAB 5: SELF-CARE (Skincare & Hair Routine Tracker)
+    // =========================================================================
+    function renderSelfCareTab() {
+      const { subTab, selectedDay, weekDays, routines, products } = state.selfcare;
+
+      return `
+        <!-- Header Card -->
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card mb-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1 bg-[#F7F5F2] border border-[#EAE6DF] rounded-full p-1">
+                <button onclick="showToast('Previous day')" class="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center">‹</button>
+                <button onclick="showToast('Next day')" class="w-7 h-7 rounded-full hover:bg-white flex items-center justify-center">›</button>
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#1F1F1F]">Saturday, Dec 5</h1>
+              <span class="px-3 py-1 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] text-xs font-medium text-[#7A7670]">This week</span>
+            </div>
+
+            <!-- 7-Day Circle Completion Indicators -->
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+              ${weekDays.map(d => {
+                const isSelected = d.day === selectedDay;
+                return `
+                  <button onclick="toggleSelfCareDay('${d.day}')" class="flex flex-col items-center gap-1 focus:outline-none">
+                    <span class="text-[11px] font-medium ${isSelected ? 'text-[#1F1F1F]' : 'text-[#7A7670]'}">${d.day}</span>
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center border transition-all ${
+                      d.completed
+                        ? 'bg-[#181818] border-[#181818] text-white'
+                        : 'bg-[#F7F5F2] border-[#EAE6DF] text-[#7A7670]'
+                    } ${isSelected ? 'ring-2 ring-[#181818]/25 ring-offset-2' : ''}">
+                      ${d.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '•'}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Segmented Sub-tabs: Routine / Products -->
+          <div class="mt-5 pt-4 border-t border-[#EAE6DF] flex items-center justify-between">
+            <div class="inline-flex bg-[#F7F5F2] border border-[#EAE6DF] p-1 rounded-full">
+              ${['Routine', 'Products'].map(t => `
+                <button onclick="setSelfCareSubTab('${t}')" class="px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+                  subTab === t ? 'bg-[#181818] text-white shadow-sm' : 'text-[#7A7670] hover:text-[#1F1F1F]'
+                }">
+                  ${t}
+                </button>
+              `).join('')}
+            </div>
+            <span class="text-xs text-[#7A7670]">Consistency builds glow ✨</span>
+          </div>
+        </div>
+
+        ${subTab === 'Routine' ? `
+          <!-- 3-Column Routine Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${renderSelfCareColumn('Morning skin', 'morning', routines.morning, 'bg-[#F3ECE1]')}
+            ${renderSelfCareColumn('Night skin', 'night', routines.night, 'bg-[#E6E4F0]')}
+            ${renderSelfCareColumn('Hair', 'hair', routines.hair, 'bg-[#E5EFE7]')}
+          </div>
+        ` : `
+          <!-- Products Shelf View -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-lg text-[#1F1F1F]">Active Skincare & Hair Shelf</h2>
+              <span class="text-xs text-[#7A7670]">${products.length} products in rotation</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${products.map(p => `
+                <div class="p-4 rounded-2xl bg-[#F7F5F2]/80 border border-[#EAE6DF] flex flex-col justify-between">
+                  <div>
+                    <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#EAE6DF] text-[#7A7670]">${p.category}</span>
+                    <h3 class="font-display font-semibold text-sm text-[#1F1F1F] mt-2.5">${p.name}</h3>
+                  </div>
+                  <div class="mt-4 pt-2.5 border-t border-[#EAE6DF] flex items-center justify-between text-xs">
+                    <span class="text-[#7A7670]">Bottle status</span>
+                    <span class="font-semibold text-[#1F1F1F]">${p.status}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderSelfCareColumn(title, groupKey, items, badgeBg) {
+      const doneCount = items.filter(i => i.done).length;
+      return `
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display font-semibold text-base text-[#1F1F1F]">${title}</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${badgeBg} text-[#1F1F1F]">${doneCount}/${items.length}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${items.map(step => `
+              <div onclick="toggleSelfCareStep('${groupKey}', '${step.id}')" class="flex items-center justify-between gap-2 p-3 rounded-xl border border-[#EAE6DF] cursor-pointer hover:bg-[#F7F5F2]/60 transition-colors select-none">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 check-circle ${
+                    step.done ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white'
+                  }">
+                    ${step.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </div>
+                  <span class="text-[13px] font-medium truncate ${step.done ? 'line-through text-[#7A7670]' : 'text-[#1F1F1F]'}">${step.name}</span>
+                </div>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] text-[#7A7670] shrink-0">${step.tag}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setSelfCareSubTab(tab) {
+      state.selfcare.subTab = tab;
+      renderApp();
+    }
+    function toggleSelfCareDay(day) {
+      state.selfcare.selectedDay = day;
+      const d = state.selfcare.weekDays.find(x => x.day === day);
+      if (d) d.completed = !d.completed;
+      renderApp();
+    }
+    function toggleSelfCareStep(groupKey, id) {
+      const step = state.selfcare.routines[groupKey].find(s => s.id === id);
+      if (step) step.done = !step.done;
+      renderApp();
+    }
+
+    // =========================================================================
+    // 8. TAB 6: FITNESS (Workout Log & Training Consistency)
+    // =========================================================================
+    function renderFitnessTab() {
+      const { weeklyGoal, workouts, todaysWorkoutDone, trainingDaysDec } = state.fitness;
+      const completedWorkouts = workouts.filter(w => w.completed);
+      const totalMinutes = completedWorkouts.reduce((acc, w) => acc + w.duration, 0);
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+
+      return `
+        <!-- Top Summary Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+          
+          <!-- Left: Date Range & Weekly Goal KPI (5 cols) -->
+          <div class="lg:col-span-5 bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[#7A7670] bg-[#F7F5F2] border border-[#EAE6DF] px-3 py-1 rounded-full">Dec 7 - Dec 13</span>
+              <span class="text-xs text-[#7A7670]">Weekly target</span>
+            </div>
+            <div class="mt-4 flex items-baseline gap-3">
+              <span class="font-display text-5xl font-bold text-[#1F1F1F]">${completedWorkouts.length}</span>
+              <span class="text-sm font-medium text-[#7A7670]">Goal: ${weeklyGoal} workouts</span>
+            </div>
+            <div class="w-full h-2 bg-[#F7F5F2] rounded-full overflow-hidden mt-4">
+              <div class="h-full bg-[#181818] rounded-full transition-all duration-300" style="width: ${Math.min(100, (completedWorkouts.length / weeklyGoal) * 100)}%"></div>
+            </div>
+          </div>
+
+          <!-- Right: 3 Metric Cards (7 cols) -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft flex flex-col justify-between">
+              <span class="text-xs font-medium text-[#7A7670]">Total time</span>
+              <p class="font-display text-2xl font-bold text-[#1F1F1F] mt-3">${hrs}h ${mins}m</p>
+              <span class="text-[11px] text-[#7A7670] mt-2">Active movement</span>
+            </div>
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft flex flex-col justify-between">
+              <span class="text-xs font-medium text-[#7A7670]">Workouts</span>
+              <p class="font-display text-2xl font-bold text-[#1F1F1F] mt-3">${completedWorkouts.length} completed</p>
+              <span class="text-[11px] text-[#285935] bg-[#E5EFE7] px-2 py-0.5 rounded-full w-fit mt-2">On track</span>
+            </div>
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft flex flex-col justify-between">
+              <span class="text-xs font-medium text-[#7A7670]">Active streak</span>
+              <p class="font-display text-2xl font-bold text-[#1F1F1F] mt-3">12 days</p>
+              <span class="text-[11px] text-[#7A7670] mt-2">Personal best: 19d</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2-Column Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: Workout Log Table/List (7 cols) -->
+          <div class="lg:col-span-7 bg-white border border-[#EAE6DF] rounded-[20px] p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-lg text-[#1F1F1F]">Workout log</h2>
+              <button onclick="openAddWorkoutModal()" class="px-3.5 py-1.5 rounded-full bg-[#181818] text-white text-xs font-medium hover:opacity-90">
+                + Add workout
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${workouts.map(w => `
+                <div onclick="toggleWorkoutCompleted('${w.id}')" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[#EAE6DF] cursor-pointer hover:bg-[#F7F5F2]/60 transition-colors select-none">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 check-circle ${
+                      w.completed ? 'bg-[#181818] border-[#181818] text-white' : 'border-[#C9C3B8] bg-white'
+                    }">
+                      ${w.completed ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <span class="text-xs font-semibold text-[#7A7670] w-9 shrink-0">${w.day}</span>
+                    <span class="text-sm font-medium truncate ${w.completed ? 'text-[#1F1F1F]' : 'text-[#7A7670]'}">${w.title}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] font-medium text-[#1F1F1F]">${w.duration}m</span>
+                    <span class="text-[#7A7670] hidden sm:inline">${w.calories} kcal</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Right: Today's Workouts + Training Days Dot Matrix (5 cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            
+            <!-- Today's Workouts Card -->
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Today's workouts</h2>
+                <span class="text-xs text-[#7A7670]">Scheduled</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F7F5F2] border border-[#EAE6DF] flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-[#1F1F1F]">Lower Body & Core</p>
+                  <p class="text-xs text-[#7A7670] mt-0.5">55 mins • Strength & Stability</p>
+                </div>
+                <button onclick="toggleTodaysWorkout()" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  todaysWorkoutDone ? 'bg-[#E5EFE7] text-[#285935]' : 'bg-[#181818] text-white'
+                }">
+                  ${todaysWorkoutDone ? 'Completed ✓' : 'Complete'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Training Days Dot Matrix Calendar -->
+            <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Training days</h2>
+                <span class="text-xs font-medium text-[#7A7670]">December</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 text-center">
+                ${['S','M','T','W','T','F','S'].map(d => `<span class="text-[10px] font-semibold text-[#7A7670]">${d}</span>`).join('')}
+                ${Array.from({ length: 31 }, (_, i) => i + 1).map(day => {
+                  const active = trainingDaysDec.includes(day);
+                  return `
+                    <button
+                      onclick="toggleTrainingDay(${day})"
+                      title="Toggle Dec ${day}"
+                      class="aspect-square rounded-full flex items-center justify-center text-[11px] font-medium transition-transform hover:scale-110 ${
+                        active ? 'bg-[#181818] text-white' : 'bg-[#F7F5F2] text-[#7A7670] border border-[#EAE6DF]'
+                      }"
+                    >
+                      ${day}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleWorkoutCompleted(id) {
+      const w = state.fitness.workouts.find(x => x.id === id);
+      if (w) w.completed = !w.completed;
+      renderApp();
+    }
+    function toggleTodaysWorkout() {
+      state.fitness.todaysWorkoutDone = !state.fitness.todaysWorkoutDone;
+      const fri = state.fitness.workouts.find(w => w.day === 'Fri');
+      if (fri) fri.completed = state.fitness.todaysWorkoutDone;
+      renderApp();
+    }
+    function toggleTrainingDay(day) {
+      const idx = state.fitness.trainingDaysDec.indexOf(day);
+      if (idx > -1) state.fitness.trainingDaysDec.splice(idx, 1);
+      else state.fitness.trainingDaysDec.push(day);
+      renderApp();
+    }
+    function openAddWorkoutModal() {
+      openModal(`
+        <h3 class="font-display font-semibold text-lg mb-4">Log Workout</h3>
+        <form onsubmit="saveNewWorkout(event)" class="space-y-3.5">
+          <div>
+            <label class="text-xs font-medium text-[#7A7670] block mb-1">Workout title</label>
+            <input id="wo-title" type="text" required placeholder="e.g., Sunset Zone 2 Run" class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#7A7670] block mb-1">Duration (mins)</label>
+              <input id="wo-dur" type="number" value="40" min="5" required class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#7A7670] block mb-1">Calories</label>
+              <input id="wo-cal" type="number" value="280" min="10" required class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#7A7670]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium">Add workout</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveNewWorkout(e) {
+      e.preventDefault();
+      state.fitness.workouts.push({
+        id: 'fw-' + Date.now(),
+        day: 'Sat',
+        title: document.getElementById('wo-title').value.trim(),
+        duration: Number(document.getElementById('wo-dur').value) || 30,
+        calories: Number(document.getElementById('wo-cal').value) || 200,
+        completed: true
+      });
+      closeModal();
+      renderApp();
+      showToast('Workout logged!');
+    }
+
+    // =========================================================================
+    // 9. TAB 7: MONEY (Monthly Budget, Bills & Income Tracker)
+    // =========================================================================
+    function renderMoneyTab() {
+      const { monthlyBudget, spendingFilter, expenses, bills, income } = state.money;
+
+      const expensesTotal = expenses.reduce((s, e) => s + e.amount, 0);
+      const billsTotal = bills.reduce((s, b) => s + b.amount, 0);
+      // Keep baseline $3,080 -> $1,120 remaining initially, dynamically adjusting as items change
+      const baseAdjustment = 2820; // Fixed baseline recurring spend + initial state = $3,080
+      const dynamicSpent = Math.round(expensesTotal + billsTotal + (baseAdjustment - 260 - 2780));
+      const remaining = monthlyBudget - dynamicSpent;
+      const totalIncome = income.reduce((s, i) => s + i.amount, 0);
+      const savingsRate = Math.max(0, Math.round(((totalIncome - dynamicSpent) / totalIncome) * 100));
+
+      const filteredExpenses = spendingFilter === 'All'
+        ? expenses
+        : expenses.filter(e => e.method === spendingFilter);
+
+      return `
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 bg-white border border-[#EAE6DF] rounded-full p-1">
+              <button onclick="showToast('Viewing December 2026')" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center">‹</button>
+              <button onclick="showToast('Viewing December 2026')" class="w-7 h-7 rounded-full hover:bg-[#F7F5F2] flex items-center justify-center">›</button>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#1F1F1F]">December 2026</h1>
+            <span class="px-3 py-1 rounded-full bg-white border border-[#EAE6DF] text-xs font-medium text-[#7A7670]">This month</span>
+          </div>
+        </div>
+
+        <!-- Top Budget Overview Banner -->
+        <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-6 sm:p-7 shadow-card mb-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
+            <!-- Left: Remaining Budget KPI -->
+            <div>
+              <span class="text-xs font-medium text-[#7A7670] block mb-1">Remaining budget</span>
+              <div class="flex items-baseline gap-3">
+                <span class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#1F1F1F]">$${remaining.toLocaleString()}</span>
+                <span class="text-xs sm:text-sm text-[#7A7670]">of $${monthlyBudget.toLocaleString()} monthly budget</span>
+              </div>
+            </div>
+
+            <!-- Right: 3 Summary Metrics -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 bg-[#F7F5F2] border border-[#EAE6DF] rounded-2xl p-4">
+              <div>
+                <span class="text-[11px] font-medium text-[#7A7670] block">Total spent</span>
+                <span class="font-display text-lg sm:text-xl font-bold text-[#1F1F1F]">$${dynamicSpent.toLocaleString()}</span>
+              </div>
+              <div class="border-x border-[#EAE6DF] px-3 sm:px-6">
+                <span class="text-[11px] font-medium text-[#7A7670] block">Total income</span>
+                <span class="font-display text-lg sm:text-xl font-bold text-[#1F1F1F]">$${totalIncome.toLocaleString()}</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-medium text-[#7A7670] block">Savings rate</span>
+                <span class="font-display text-lg sm:text-xl font-bold text-[#285935]">${savingsRate}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-Color Category Spending Breakdown Bar -->
+          <div>
+            <div class="w-full h-3 rounded-full overflow-hidden flex gap-1 bg-[#F7F5F2]">
+              <div class="h-full bg-[#181818] rounded-l-full" style="width: 44%" title="Housing 44%"></div>
+              <div class="h-full bg-[#D9B68B]" style="width: 21%" title="Bills 21%"></div>
+              <div class="h-full bg-[#9DB8A0]" style="width: 16%" title="Food 16%"></div>
+              <div class="h-full bg-[#E39B88]" style="width: 12%" title="Shopping 12%"></div>
+              <div class="h-full bg-[#C7C2B8] rounded-r-full" style="width: 7%" title="Transport 7%"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-[#7A7670]">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#181818]"></span>Housing</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#D9B68B]"></span>Bills</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#9DB8A0]"></span>Food</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#E39B88]"></span>Shopping</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C7C2B8]"></span>Transport</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 3-Column Grid: Spending | Monthly Bills | Income -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          
+          <!-- Column 1: Spending -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Spending</h2>
+              <button onclick="openAddExpenseModal()" class="px-3 py-1 rounded-full bg-[#181818] text-white text-xs font-medium hover:opacity-90">+ Add expense</button>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 mb-4">
+              ${['All', 'Card', 'Cash'].map(f => `
+                <button onclick="setSpendingFilter('${f}')" class="px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                  spendingFilter === f ? 'bg-[#181818] text-white' : 'bg-[#F7F5F2] border border-[#EAE6DF] text-[#7A7670] hover:text-[#1F1F1F]'
+                }">
+                  ${f}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2.5">
+              ${filteredExpenses.map(ex => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-[#F7F5F2]/80 border border-[#EAE6DF]">
+                  <div>
+                    <p class="text-[13px] font-medium text-[#1F1F1F]">${ex.merchant}</p>
+                    <span class="text-[11px] text-[#7A7670]">${ex.category} • ${ex.method} • ${ex.date}</span>
+                  </div>
+                  <span class="text-[13px] font-semibold text-[#1F1F1F]">-$${ex.amount.toFixed(2)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Column 2: Monthly Bills -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Monthly bills</h2>
+              <span class="text-xs text-[#7A7670]">${bills.filter(b => b.paid).length}/${bills.length} paid</span>
+            </div>
+
+            <div class="space-y-2.5">
+              ${bills.map(b => `
+                <div onclick="toggleBillPaid('${b.id}')" class="flex items-center justify-between p-3 rounded-xl border border-[#EAE6DF] cursor-pointer hover:bg-[#F7F5F2]/60 transition-colors select-none">
+                  <div>
+                    <p class="text-[13px] font-medium text-[#1F1F1F]">${b.name}</p>
+                    <span class="text-[11px] text-[#7A7670]">Due ${b.due}</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-[13px] font-semibold text-[#1F1F1F]">$${b.amount.toLocaleString()}</span>
+                    <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      b.paid ? 'bg-[#E5EFE7] text-[#285935]' : 'bg-[#F5E6E2] text-[#9E3B24]'
+                    }">
+                      ${b.paid ? 'Paid' : 'Due'}
+                    </span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Column 3: Income -->
+          <div class="bg-white border border-[#EAE6DF] rounded-[20px] p-5 shadow-soft">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display font-semibold text-base text-[#1F1F1F]">Income</h2>
+              <button onclick="openAddIncomeModal()" class="px-3 py-1 rounded-full bg-[#F7F5F2] border border-[#EAE6DF] text-xs font-medium hover:bg-[#EFECE6]">+ Add income</button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${income.map(inc => `
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#F7F5F2]/80 border border-[#EAE6DF]">
+                  <div>
+                    <p class="text-[13px] font-medium text-[#1F1F1F]">${inc.source}</p>
+                    <span class="text-[11px] text-[#7A7670]">${inc.date}</span>
+                  </div>
+                  <span class="text-[13px] font-semibold text-[#285935]">+$${inc.amount.toLocaleString()}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function setSpendingFilter(filter) {
+      state.money.spendingFilter = filter;
+      renderApp();
+    }
+    function toggleBillPaid(id) {
+      const b = state.money.bills.find(x => x.id === id);
+      if (b) b.paid = !b.paid;
+      renderApp();
+    }
+    function openAddExpenseModal() {
+      openModal(`
+        <h3 class="font-display font-semibold text-lg mb-4">Add Expense</h3>
+        <form onsubmit="saveExpense(event)" class="space-y-3.5">
+          <div>
+            <label class="text-xs font-medium text-[#7A7670] block mb-1">Merchant</label>
+            <input id="exp-merchant" type="text" required placeholder="e.g., Trader Joe's" class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#7A7670] block mb-1">Amount ($)</label>
+              <input id="exp-amount" type="number" step="0.01" required placeholder="42.50" class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#7A7670] block mb-1">Payment method</label>
+              <select id="exp-method" class="w-full px-3 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none">
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#7A7670]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium">Save expense</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveExpense(e) {
+      e.preventDefault();
+      state.money.expenses.unshift({
+        id: 'ex-' + Date.now(),
+        merchant: document.getElementById('exp-merchant').value.trim(),
+        category: 'General',
+        method: document.getElementById('exp-method').value,
+        amount: parseFloat(document.getElementById('exp-amount').value) || 0,
+        date: 'Dec 10'
+      });
+      closeModal();
+      renderApp();
+      showToast('Expense logged');
+    }
+    function openAddIncomeModal() {
+      openModal(`
+        <h3 class="font-display font-semibold text-lg mb-4">Add Income</h3>
+        <form onsubmit="saveIncome(event)" class="space-y-3.5">
+          <div>
+            <label class="text-xs font-medium text-[#7A7670] block mb-1">Source</label>
+            <input id="inc-source" type="text" required placeholder="e.g., Consulting Retainer" class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#7A7670] block mb-1">Amount ($)</label>
+            <input id="inc-amount" type="number" step="1" required placeholder="500" class="w-full px-3.5 py-2 rounded-xl bg-[#F7F5F2] border border-[#EAE6DF] text-sm focus:outline-none" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs font-medium text-[#7A7670]">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#181818] text-white text-xs font-medium">Add income</button>
+          </div>
+        </form>
+      `);
+    }
+    function saveIncome(e) {
+      e.preventDefault();
+      state.money.income.push({
+        id: 'in-' + Date.now(),
+        source: document.getElementById('inc-source').value.trim(),
+        date: 'Dec 10',
+        amount: parseFloat(document.getElementById('inc-amount').value) || 0
+      });
+      closeModal();
+      renderApp();
+      showToast('Income added');
+    }
+
+    // =========================================================================
+    // 10. MODAL & TOAST HELPERS
+    // =========================================================================
+    function openModal(innerHtml) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = innerHtml;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      const firstInput = box.querySelector('input');
+      if (firstInput) setTimeout(() => firstInput.focus(), 50);
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-[#181818] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg tab-enter';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2200);
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNav();
+      renderApp();
+    });
+  </script>
+</body>
+</html>

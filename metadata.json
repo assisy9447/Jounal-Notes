@@ -1,0 +1,6 @@
+{
+  "name": "Alba Routine Tracker",
+  "description": "Personal life organizer and routine tracker for daily habits, work tasks, calendar planning, groceries and meals, self-care, fitness, and monthly budgets.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
